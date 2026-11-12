@@ -31,4 +31,12 @@ Act as Principal Solutions Architect, WealthTech product strategist, and Socrati
 
 ## Commands
 
-_To be filled in during Phase 1.6 (backend scaffolding) and Phase 5 (frontend)._
+### Backend (`cd backend`)
+- **Install / sync**: `uv sync --dev`
+- **Lint & format check**: `uv run ruff check . && uv run ruff format --check .` (or `.venv/bin/ruff`)
+- **Type check (strict)**: `uv run pyright` (or `.venv/bin/pyright`)
+- **Architecture contracts**: `uv run lint-imports` (or `.venv/bin/lint-imports`)
+- **Unit & contract tests**: `uv run pytest` (or `.venv/bin/pytest`)
+
+### Frontend (`cd frontend`)
+_To be filled in during Phase 5._

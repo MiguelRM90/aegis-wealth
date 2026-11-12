@@ -91,7 +91,7 @@ Each phase is executed one atomic subtask at a time, following the didactic prot
 ### Phase 0 — Project Bootstrap ✅
 Agent rules, blueprint, ADRs, repository hygiene, first commit.
 
-### Phase 1 — Business Case, Domain Research & Environment Setup
+### Phase 1 — Business Case, Domain Research & Environment Setup ✅
 - **Learning goal**: PRIIPs/KID, UCITS, MiFID II (information vs. personal recommendation), EU AI Act transparency duties, Spanish IRPF for investment income, AI product metrics (Time-to-Insight, Groundedness, token unit economics), `uv` and `Ruff`.
 - **1.1 Operational inefficiency audit**: high-friction workflows that combine regulatory documents with exact calculations (e.g., ETF vs. transferable index fund after tax, TER drag over 20 years, accumulating vs. distributing under IRPF).
 - **1.2 KPI hypotheses**: Time-to-Insight, groundedness rate, refusal accuracy, cost per resolved query. Stated as hypotheses with the method that will measure them in Phase 4.

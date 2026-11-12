@@ -1,0 +1,96 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aegis-wealth"
+version = "0.1.0"
+description = "Agentic AI & Hybrid RAG platform for the European (Spanish-market) retail investment ecosystem."
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+    "fastapi>=0.115.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.6.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.0",
+    "hypothesis>=6.120.0",
+    "import-linter>=2.1",
+    "pyright>=1.1.390",
+    "pytest>=8.3.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.8.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aegis_wealth"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests", "evals"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade (Python 3.12+ syntax)
+    "B",   # flake8-bugbear
+    "SIM", # flake8-simplify
+    "ANN", # flake8-annotations
+    "PT",  # flake8-pytest-style
+    "RUF", # Ruff-specific rules
+]
+
+[tool.pyright]
+include = ["src", "tests", "evals"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+reportMissingTypeStubs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers --cov=aegis_wealth.domain --cov-branch --cov-report=term-missing --cov-fail-under=100"
+
+[tool.coverage.run]
+branch = true
+source = ["aegis_wealth.domain"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "\\.\\.\\.",
+]
+
+[tool.importlinter]
+root_package = "aegis_wealth"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Hexagonal layer dependencies (api/adapters -> application -> domain)"
+type = "layers"
+layers = [
+    "aegis_wealth.api : aegis_wealth.adapters",
+    "aegis_wealth.application",
+    "aegis_wealth.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Domain layer has zero infrastructure or web framework dependencies"
+type = "forbidden"
+source_modules = [
+    "aegis_wealth.domain",
+]
+forbidden_modules = [
+    "fastapi",
+    "httpx",
+    "sqlite3",
+    "aegis_wealth.application",
+    "aegis_wealth.adapters",
+    "aegis_wealth.api",
+]
