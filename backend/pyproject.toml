@@ -10,8 +10,10 @@ requires-python = ">=3.12"
 license = { text = "MIT" }
 dependencies = [
     "fastapi>=0.115.0",
+    "pdfplumber>=0.11.10",
     "pydantic>=2.10.0",
     "pydantic-settings>=2.6.0",
+    "sqlite-vec>=0.1.9",
 ]
 
 [dependency-groups]
@@ -89,7 +91,9 @@ source_modules = [
 forbidden_modules = [
     "fastapi",
     "httpx",
+    "pdfplumber",
     "sqlite3",
+    "sqlite_vec",
     "aegis_wealth.application",
     "aegis_wealth.adapters",
     "aegis_wealth.api",

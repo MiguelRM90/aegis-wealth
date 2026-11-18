@@ -101,7 +101,7 @@ Agent rules, blueprint, ADRs, repository hygiene, first commit.
 - **1.6 Backend scaffolding**: `uv` project, `src/` layout, Ruff, Pyright strict, pytest, import-linter, pre-commit, CI workflow.
 - **Deliverables**: `docs/01-BUSINESS-CASE.md`, `docs/02-DOMAIN-RULES.md`, scaffolded backend, study notes in `learning/`.
 
-### Phase 2 — Domain Engines, Ports & Hybrid Data Pipeline
+### Phase 2 — Domain Engines, Ports & Hybrid Data Pipeline ✅
 - **Learning goal**: `typing.Protocol`, Pydantic v2, `Decimal` contexts and rounding, property-based testing, embeddings, cosine similarity vs. dot product, BM25 and inverted indexes, chunking, RRF.
 - **2.1 Domain value objects**: `Money`, `Isin`, `Percentage`, `Shares`, `TaxYearParameters`.
 - **2.2 Quantitative & tax engines**: ISIN Luhn check, TER drag, DCA vs. DVA, FIFO lots with the two-month rule and fund transfers, rebalancing. 100% branch coverage + Hypothesis invariants.

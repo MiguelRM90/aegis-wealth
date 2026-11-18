@@ -1,1 +1,7 @@
-"""Hybrid knowledge store adapters (SQLite FTS5 + sqlite-vec + RRF)."""
+"""Knowledge store adapters."""
+
+from aegis_wealth.adapters.knowledge_store.sqlite_hybrid_store import (
+    SqliteHybridKnowledgeStoreAdapter,
+)
+
+__all__ = ["SqliteHybridKnowledgeStoreAdapter"]

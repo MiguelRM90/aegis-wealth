@@ -1,1 +1,45 @@
-"""Application layer: ports (typing.Protocol), agent state machine, use cases, and ToolRegistry."""
+"""Application layer: use cases, agent state machine, ports (Protocols), and ToolRegistry."""
+
+from aegis_wealth.application.ports import (
+    ChunkMetadata,
+    DistributionPolicy,
+    DocumentChunk,
+    DocumentParserPort,
+    EmbeddingPort,
+    HybridKnowledgeStorePort,
+    LLMProviderPort,
+    MarketDataPort,
+    NavDataPoint,
+    ParsedKidDocument,
+    ParsedKidSection,
+    ParsedTable,
+    ReplicationMethod,
+    ScoredChunk,
+    StructuredLLMResponse,
+    TokenUsage,
+    ToolCallingLLMResponse,
+    ToolCallRequest,
+    ToolSpecification,
+)
+
+__all__ = [
+    "ChunkMetadata",
+    "DistributionPolicy",
+    "DocumentChunk",
+    "DocumentParserPort",
+    "EmbeddingPort",
+    "HybridKnowledgeStorePort",
+    "LLMProviderPort",
+    "MarketDataPort",
+    "NavDataPoint",
+    "ParsedKidDocument",
+    "ParsedKidSection",
+    "ParsedTable",
+    "ReplicationMethod",
+    "ScoredChunk",
+    "StructuredLLMResponse",
+    "TokenUsage",
+    "ToolCallRequest",
+    "ToolCallingLLMResponse",
+    "ToolSpecification",
+]
