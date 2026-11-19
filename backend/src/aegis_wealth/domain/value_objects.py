@@ -23,7 +23,7 @@ type DecimalInput = Decimal | int | str
 _ISIN_PATTERN = re.compile(r"^[A-Z]{2}[A-Z0-9]{9}[0-9]$")
 
 
-def _parse_strict_decimal(value: object) -> Decimal:
+def parse_strict_decimal(value: object) -> Decimal:
     """Parse an exact Decimal from Decimal, int, or str; strictly reject float and bool."""
     if isinstance(value, (float, bool)):
         raise ValueError("Float and boolean values are forbidden for exact financial decimals.")
@@ -100,7 +100,7 @@ class Money(BaseModel):
     @field_validator("amount", mode="before")
     @classmethod
     def _validate_amount(cls, value: object) -> Decimal:
-        return _parse_strict_decimal(value)
+        return parse_strict_decimal(value)
 
     @field_serializer("amount")
     def _serialize_amount(self, value: Decimal) -> str:
@@ -135,7 +135,7 @@ class Money(BaseModel):
 
     def multiply(self, factor: Decimal | int | str | Percentage) -> Money:
         """Multiply money by an exact scalar or Percentage without intermediate rounding."""
-        scalar = factor.rate if isinstance(factor, Percentage) else _parse_strict_decimal(factor)
+        scalar = factor.rate if isinstance(factor, Percentage) else parse_strict_decimal(factor)
         return Money(amount=self.amount * scalar, currency=self.currency)
 
     def __lt__(self, other: Money) -> bool:
@@ -172,7 +172,7 @@ class Percentage(BaseModel):
     @field_validator("rate", mode="before")
     @classmethod
     def _validate_rate(cls, value: object) -> Decimal:
-        return _parse_strict_decimal(value)
+        return parse_strict_decimal(value)
 
     @field_serializer("rate")
     def _serialize_rate(self, value: Decimal) -> str:
@@ -181,12 +181,12 @@ class Percentage(BaseModel):
     @classmethod
     def from_rate(cls, value: Decimal | int | str) -> Self:
         """Create a Percentage directly from a decimal fraction (e.g. '0.0007' for 0.07%)."""
-        return cls(rate=_parse_strict_decimal(value))
+        return cls(rate=parse_strict_decimal(value))
 
     @classmethod
     def from_percent(cls, value: Decimal | int | str) -> Self:
         """Create a Percentage from percentage points (e.g. '0.07' -> rate '0.0007')."""
-        parsed = _parse_strict_decimal(value)
+        parsed = parse_strict_decimal(value)
         return cls(rate=parsed / HUNDRED)
 
     @property
@@ -219,7 +219,7 @@ class Shares(BaseModel):
     @field_validator("quantity", mode="before")
     @classmethod
     def _validate_quantity(cls, value: object) -> Decimal:
-        parsed = _parse_strict_decimal(value)
+        parsed = parse_strict_decimal(value)
         if parsed < Decimal(0):
             raise ValueError("Share quantity cannot be negative.")
         return parsed

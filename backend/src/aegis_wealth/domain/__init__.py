@@ -47,6 +47,7 @@ from aegis_wealth.domain.value_objects import (
     Shares,
     TaxBracket,
     TaxYearParameters,
+    parse_strict_decimal,
     validate_isin_checksum,
 )
 
@@ -91,6 +92,7 @@ __all__ = [
     "evaluate_two_month_rule",
     "execute_fund_transfer",
     "inspect_isin",
+    "parse_strict_decimal",
     "process_fifo_sale",
     "simulate_dca_vs_dva",
     "validate_isin_checksum",

@@ -15,9 +15,9 @@ flowchart TD
         ADAPTERS["adapters/\n(SQLite FTS5 + sqlite-vec, pdfplumber, CSV, Gemini, Fakes)"]
     end
 
-    subgraph App["Application Layer (Orchestration & Ports)"]
+    subgraph App["Application Layer (Orchestration, Telemetry & Ports)"]
         PORTS["application/ports.py\n(LLMProviderPort, EmbeddingPort, DocumentParserPort,\nHybridKnowledgeStorePort, MarketDataPort)"]
-        USECASES["application/\n(Agent State Machine & ToolRegistry — Phase 3)"]
+        USECASES["application/\n(AgentOrchestrator, ToolRegistry,\nAgentExecutionTrace, TraceReplayCatalog)"]
     end
 
     subgraph Core["Domain Layer (Zero I/O, Zero SDKs, 100% Branch Coverage)"]
@@ -137,3 +137,37 @@ flowchart LR
 - **Lexical Precision (`FTS5` BM25)**: Disambiguates exact alphanumeric identifiers (`IE00BK5BQT80` vs. `IE00B3RBWM25`), regulatory citations (`Art. 94`), and fee percentages (`0.07%`).
 - **Semantic Recall (`sqlite-vec` Cosine Similarity)**: Captures conceptual paraphrases even when zero literal keywords overlap (`bm25_rank=None` fallback).
 - **Scale-Invariant Fusion (`RRF`, $k=60$)**: Combines unbound `BM25` scores and bounded $[-1, 1]$ cosine similarities via ordinal ranks without fragile score normalization weights.
+
+---
+
+## 4. Deterministic Agent State Machine, ToolRegistry & White-Box Telemetry
+
+### 4.1 Neuro-Symbolic State Graph (`AgentOrchestrator`)
+Rather than an unconstrained ReAct loop, `application/agent_orchestrator.py` implements an explicit directed acyclic state machine where Python controls every transition and guardrail check:
+
+```mermaid
+stateDiagram-v2
+    [*] --> INTENT_CLASSIFICATION_AND_GUARDRAIL
+    INTENT_CLASSIFICATION_AND_GUARDRAIL --> COMPLIANCE_SHORT_CIRCUIT: "intent.is_refused (MiFID II / Scope / Injection)"
+    COMPLIANCE_SHORT_CIRCUIT --> [*]: "Deterministic Refusal Template (1 LLM call, 0 RAG/Tools)"
+
+    INTENT_CLASSIFICATION_AND_GUARDRAIL --> HYBRID_RETRIEVAL: "intent.is_allowed & requires_retrieval"
+    INTENT_CLASSIFICATION_AND_GUARDRAIL --> DETERMINISTIC_TOOL_EXECUTION: "intent.is_allowed & !requires_retrieval & requires_tools"
+    INTENT_CLASSIFICATION_AND_GUARDRAIL --> STRUCTURED_ANSWER_SYNTHESIS: "intent.is_allowed & !requires_retrieval & !requires_tools"
+
+    HYBRID_RETRIEVAL --> DETERMINISTIC_TOOL_EXECUTION: "requires_quantitative_tools"
+    HYBRID_RETRIEVAL --> STRUCTURED_ANSWER_SYNTHESIS: "!requires_quantitative_tools"
+
+    DETERMINISTIC_TOOL_EXECUTION --> STRUCTURED_ANSWER_SYNTHESIS: "ToolRegistry.execute_batch (Exact Decimal)"
+    STRUCTURED_ANSWER_SYNTHESIS --> CITATION_AND_GROUNDING_VERIFICATION: "verify_citations_against_chunks"
+    CITATION_AND_GROUNDING_VERIFICATION --> [*]: "AgentResponse + AgentExecutionTrace (OTel gen_ai.*)"
+```
+
+### 4.2 Single-Source-of-Truth `ToolRegistry` & Dual Delivery ([ADR-0008](./adr/0008-mcp-as-driving-adapter.md))
+All 11 financial and Spanish IRPF domain engines are registered once in `application/tool_registry.py` (`create_default_tool_registry()`) using flat Pydantic v2 boundary models with `StrictDecimal` (`{"type": "string"}` JSON Schema + runtime rejection of `float`/`bool`). The registry serves three consumers without code duplication:
+1. **In-Process `AgentOrchestrator`**: zero-latency in-memory dispatch (`ToolRegistry.execute`).
+2. **FastAPI Driving Adapter (`api/app.py`)**: `GET /api/v1/tools` and `POST /api/v1/tools/execute`.
+3. **MCP Server Driving Adapter (`adapters/mcp_server/server.py`)**: JSON-RPC 2.0 over `stdio` (`initialize`, `ping`, `tools/list`, `tools/call`) for external MCP clients (Claude Desktop, Cursor, IDEs).
+
+### 4.3 OpenTelemetry `gen_ai.*` Trace Schema & Static Trace Replay ([ADR-0003](./adr/0003-zero-cost-deployment-topology.md))
+Every `AgentResponse` embeds an `AgentExecutionTrace` (`application/telemetry.py`) recording per-node `StepTelemetrySpan` latencies via an injectable monotonic clock, `RetrievedChunkTelemetry` (BM25/vector/RRF scores and ranks), `ToolCallTelemetry`, and exact `Decimal` unit economics (`actual_billed_cost_usd = "0.000000"` vs. `theoretical_cost_usd`). `build_curated_trace_replay_catalog()` exports the 4 canonical business-case traces to `backend/data/trace_replay_catalog.json` for zero-cost static replay on GitHub Pages.

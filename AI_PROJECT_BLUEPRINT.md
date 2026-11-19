@@ -110,7 +110,7 @@ Agent rules, blueprint, ADRs, repository hygiene, first commit.
 - **2.5 SQLite hybrid adapter**: FTS5 + sqlite-vec + RRF, validated by the contract tests.
 - **Deliverables**: `docs/03-ARCHITECTURE.md` with Mermaid diagrams.
 
-### Phase 3 — Agent Orchestration, Tools, Guardrails & Telemetry
+### Phase 3 — Agent Orchestration, Tools, Guardrails & Telemetry ✅
 - **Learning goal**: deterministic state machines vs. ReAct loops, structured outputs, tool calling, query rewriting, prompt injection mitigation, grounding verification, OpenTelemetry GenAI semantic conventions, MCP specification.
 - **3.1 ToolRegistry**: domain engines exposed as typed tools with Pydantic-generated JSON schemas.
 - **3.2 Agent state machine** (hand-rolled, no agent framework): `Intent Classification & Compliance Guardrail` → `Query Rewriting & Parameter Extraction` → `Hybrid Retrieval + Tool Execution` → `Citation & Grounding Verification` → `Structured Answer`.

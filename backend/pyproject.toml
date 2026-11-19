@@ -74,10 +74,11 @@ root_package = "aegis_wealth"
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "Hexagonal layer dependencies (api/adapters -> application -> domain)"
+name = "Hexagonal layer dependencies (api -> adapters -> application -> domain)"
 type = "layers"
 layers = [
-    "aegis_wealth.api : aegis_wealth.adapters",
+    "aegis_wealth.api",
+    "aegis_wealth.adapters",
     "aegis_wealth.application",
     "aegis_wealth.domain",
 ]
