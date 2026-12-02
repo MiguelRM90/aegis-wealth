@@ -118,7 +118,7 @@ Agent rules, blueprint, ADRs, repository hygiene, first commit.
 - **3.4 FastAPI endpoints** and **Trace Replay export** (JSON traces committed to the frontend).
 - **3.5 MCP server adapter** exposing the same tools to external MCP clients.
 
-### Phase 4 — Evaluation Suite (LLMOps)
+### Phase 4 — Evaluation Suite (LLMOps) ✅
 - **Learning goal**: RAG Triad (context relevance, groundedness, answer relevance), LLM-as-a-judge with binary rubrics, golden dataset design, regression testing, rate-limit-aware runners.
 - **4.1 Golden dataset**: ~25 adversarial cases split into deterministic assertions (tool-call accuracy, refusals, exact figures) and judge-based checks (groundedness, relevance).
 - **4.2 Eval runner**: throttled to fit the Gemini free tier; results persisted as JSON.

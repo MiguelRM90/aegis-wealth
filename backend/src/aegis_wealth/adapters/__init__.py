@@ -1,5 +1,6 @@
 """Infrastructure adapters implementing application ports and outbound MCP server."""
 
+from aegis_wealth.adapters.embeddings import GeminiEmbeddingAdapter
 from aegis_wealth.adapters.fakes import (
     FakeDocumentParserAdapter,
     FakeEmbeddingAdapter,
@@ -17,6 +18,14 @@ from aegis_wealth.adapters.ingestion import (
     verify_pdf_checksum,
 )
 from aegis_wealth.adapters.knowledge_store import SqliteHybridKnowledgeStoreAdapter
+from aegis_wealth.adapters.llm import (
+    GEMINI_DEFAULT_BASE_URL,
+    GeminiAPIError,
+    GeminiLLMProviderAdapter,
+    GeminiSettings,
+    SlidingIntervalRateLimiter,
+    post_gemini_json_with_retry,
+)
 from aegis_wealth.adapters.market_data import CsvMarketDataAdapter
 from aegis_wealth.adapters.mcp_server import (
     JSONRPC_VERSION,
@@ -29,6 +38,7 @@ from aegis_wealth.adapters.mcp_server import (
 )
 
 __all__ = [
+    "GEMINI_DEFAULT_BASE_URL",
     "JSONRPC_VERSION",
     "MCP_PROTOCOL_VERSION",
     "CorpusManifest",
@@ -36,6 +46,10 @@ __all__ = [
     "FakeDocumentParserAdapter",
     "FakeEmbeddingAdapter",
     "FakeLLMProviderAdapter",
+    "GeminiAPIError",
+    "GeminiEmbeddingAdapter",
+    "GeminiLLMProviderAdapter",
+    "GeminiSettings",
     "InMemoryHybridKnowledgeStoreAdapter",
     "InMemoryMarketDataAdapter",
     "JsonRpcErrorCode",
@@ -45,9 +59,11 @@ __all__ = [
     "McpTextContent",
     "McpToolDescriptor",
     "PdfplumberDocumentParserAdapter",
+    "SlidingIntervalRateLimiter",
     "SqliteHybridKnowledgeStoreAdapter",
     "chunk_kid_document",
     "compute_file_sha256",
     "load_corpus_manifest",
+    "post_gemini_json_with_retry",
     "verify_pdf_checksum",
 ]

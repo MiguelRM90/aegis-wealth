@@ -8,6 +8,7 @@ OpenTelemetry GenAI attribute export.
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from decimal import ROUND_HALF_UP, Decimal
 from enum import StrEnum
 from typing import Self
@@ -38,6 +39,7 @@ class GenAIOperationName(StrEnum):
     EXECUTE_TOOL = "execute_tool"
     GUARDRAIL = "guardrail"
     VERIFICATION = "verification"
+    CACHE = "cache"
 
 
 class ModelPricing(BaseModel):
@@ -52,16 +54,53 @@ class ModelPricing(BaseModel):
 
     input_cost_per_million_usd: Decimal = Decimal("0.15")
     output_cost_per_million_usd: Decimal = Decimal("0.60")
+    model_tariffs: dict[str, tuple[Decimal, Decimal]] = Field(
+        default_factory=dict,
+        exclude=True,
+    )
 
     def __init__(
         self,
         *,
         input_cost_per_million_usd: DecimalInput = Decimal("0.15"),
         output_cost_per_million_usd: DecimalInput = Decimal("0.60"),
+        model_tariffs: Mapping[str, tuple[DecimalInput, DecimalInput]] | None = None,
     ) -> None:
+        parsed_tariffs: dict[str, tuple[Decimal, Decimal]] = {}
+        if model_tariffs is not None:
+            for model_id, (raw_in, raw_out) in model_tariffs.items():
+                key = model_id.strip()
+                if not key:
+                    raise ValueError("Model tariff key cannot be empty.")
+                in_dec = parse_strict_decimal(raw_in)
+                out_dec = parse_strict_decimal(raw_out)
+                if in_dec < Decimal(0) or out_dec < Decimal(0):
+                    raise ValueError("Token pricing rates cannot be negative.")
+                parsed_tariffs[key] = (in_dec, out_dec)
+
         super().__init__(
             input_cost_per_million_usd=input_cost_per_million_usd,  # type: ignore[arg-type]
             output_cost_per_million_usd=output_cost_per_million_usd,  # type: ignore[arg-type]
+            model_tariffs=parsed_tariffs,
+        )
+
+    @classmethod
+    def gemini_tier_catalog(cls) -> Self:
+        """Return `ModelPricing` populated with Gemini 2.5 and 3.x tier rates."""
+        return cls(
+            input_cost_per_million_usd="0.15",
+            output_cost_per_million_usd="0.60",
+            model_tariffs={
+                "gemini-3.5-flash-lite": ("0.30", "2.50"),
+                "gemini-3.8-flash": ("0.75", "3.75"),
+                "gemini-3.1-pro-preview": ("2.00", "12.00"),
+                "gemini-2.5-flash-lite": ("0.075", "0.30"),
+                "fake-gemini-2.5-flash-lite": ("0.075", "0.30"),
+                "gemini-2.5-flash": ("0.15", "0.60"),
+                "fake-gemini-2.5-flash": ("0.15", "0.60"),
+                "gemini-2.5-pro": ("1.25", "10.00"),
+                "fake-gemini-2.5-pro": ("1.25", "10.00"),
+            },
         )
 
     @field_validator("input_cost_per_million_usd", "output_cost_per_million_usd", mode="before")
@@ -75,6 +114,13 @@ class ModelPricing(BaseModel):
     @field_serializer("input_cost_per_million_usd", "output_cost_per_million_usd")
     def _serialize_decimal(self, value: Decimal) -> str:
         return str(value)
+
+    def rates_for_model(self, model_name: str) -> tuple[Decimal, Decimal]:
+        """Resolve `(input_per_1m, output_per_1m)` for `model_name` or default rates."""
+        return self.model_tariffs.get(
+            model_name.strip(),
+            (self.input_cost_per_million_usd, self.output_cost_per_million_usd),
+        )
 
     def calculate_theoretical_cost_usd(
         self,
@@ -90,6 +136,19 @@ class ModelPricing(BaseModel):
             + (Decimal(output_tokens) * self.output_cost_per_million_usd)
         ) / ONE_MILLION
         return raw_usd.quantize(USD_MICRO_QUANTUM, rounding=ROUND_HALF_UP)
+
+    def calculate_usages_theoretical_cost_usd(
+        self,
+        usages: Sequence[TokenUsage],
+    ) -> Decimal:
+        """Sum exact per-span USD cost across `usages`, quantizing once at the boundary."""
+        raw_total = Decimal(0)
+        for usage in usages:
+            in_rate, out_rate = self.rates_for_model(usage.model_name)
+            raw_total += (
+                (Decimal(usage.input_tokens) * in_rate) + (Decimal(usage.output_tokens) * out_rate)
+            ) / ONE_MILLION
+        return raw_total.quantize(USD_MICRO_QUANTUM, rounding=ROUND_HALF_UP)
 
 
 class RetrievedChunkTelemetry(BaseModel):

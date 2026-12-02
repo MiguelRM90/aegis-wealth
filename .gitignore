@@ -40,6 +40,8 @@ build/
 # ============================================================================
 backend/data/raw/
 backend/data/local/
+backend/evals/results/*.checkpoint.json
+backend/evals/results/local/
 *.pdf
 
 # ============================================================================

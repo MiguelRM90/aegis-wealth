@@ -82,6 +82,7 @@ class IntentCategory(StrEnum):
 class AgentStateNode(StrEnum):
     """Explicit state nodes in the deterministic agent execution graph."""
 
+    SEMANTIC_CACHE_HIT = "SEMANTIC_CACHE_HIT"
     INTENT_CLASSIFICATION_AND_GUARDRAIL = "INTENT_CLASSIFICATION_AND_GUARDRAIL"
     COMPLIANCE_SHORT_CIRCUIT = "COMPLIANCE_SHORT_CIRCUIT"
     HYBRID_RETRIEVAL = "HYBRID_RETRIEVAL"
@@ -660,10 +661,7 @@ class AgentOrchestrator:
         total_out = sum(u.output_tokens for u in llm_usages)
         total_tok = total_in + total_out
         total_latency = round(sum(s.latency_ms for s in spans), 3)
-        theoretical_cost = self._pricing.calculate_theoretical_cost_usd(
-            input_tokens=total_in,
-            output_tokens=total_out,
-        )
+        theoretical_cost = self._pricing.calculate_usages_theoretical_cost_usd(llm_usages)
 
         trace = AgentExecutionTrace(
             trace_id=trace_id,
