@@ -1,0 +1,63 @@
+@let report = groundingReport();
+
+<section class="pwa-card citations-section" aria-labelledby="verified-citations-heading">
+  <div class="citations-section__header">
+    <div>
+      <h2 id="verified-citations-heading" class="citations-section__title">
+        PRIIPs KID Regulatory Citations
+      </h2>
+      <p class="citations-section__subtitle">
+        Referential integrity verified in Python against retrieved document chunks.
+      </p>
+    </div>
+    <pwa-badge
+      [variant]="report.grounding_verified ? 'success' : 'danger'"
+      [label]="report.verified_citations.length + ' verified'"
+    />
+  </div>
+
+  @if (refusedByGuardrail()) {
+    <p class="citations-empty">
+      Zero PRIIPs KID chunks accessed: the compliance guardrail short-circuited execution at Node 1
+      before retrieval.
+    </p>
+  } @else if (report.verified_citations.length === 0) {
+    <p class="citations-empty">No PRIIPs KID citations attached to this turn.</p>
+  } @else {
+    <ul role="list" class="citation-list">
+      @for (citation of report.verified_citations; track citation.document_id + citation.section_id) {
+        @let matchedChunk = findMatchingChunk(citation);
+        <li class="citation-item">
+          <div class="citation-item__meta">
+            <div class="citation-item__badges">
+              <span class="citation-isin aegis-tabular">{{ citation.isin.value }}</span>
+              <span class="citation-page aegis-tabular">Page {{ citation.page_number }}</span>
+            </div>
+            <span class="citation-item__heading">{{ citation.section_heading }}</span>
+            <code class="citation-item__doc aegis-tabular">
+              {{ citation.document_id }} · #{{ citation.section_id }}
+            </code>
+          </div>
+
+          @if (matchedChunk) {
+            <button
+              type="button"
+              class="pwa-btn pwa-btn--secondary pwa-btn--sm"
+              [attr.aria-label]="'Inspect verbatim KID chunk for ' + citation.isin.value"
+              (click)="inspectChunk.emit(matchedChunk)"
+            >
+              Inspect KID Chunk
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  @if (report.removed_unverified_citations.length > 0) {
+    <div class="pwa-banner pwa-banner--warning" role="alert">
+      Stripped {{ report.removed_unverified_citations.length }} unverified citation(s) not present in
+      retrieved chunks.
+    </div>
+  }
+</section>

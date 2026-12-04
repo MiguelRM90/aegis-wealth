@@ -1,0 +1,52 @@
+@let t = trace();
+
+<section aria-label="Turn Telemetry Summary" class="kpi-strip">
+  <div class="pwa-grid-kpis kpi-strip__grid">
+    <pwa-kpi-card
+      label="End-to-End Latency"
+      [value]="formattedLatency()"
+      unit="ms"
+      [description]="t.spans.length + ' deterministic spans'"
+    >
+      <pwa-badge
+        kpi-badge
+        [variant]="latencySloBadge().variant"
+        [label]="latencySloBadge().label"
+      />
+    </pwa-kpi-card>
+
+    <pwa-kpi-card
+      label="Token Footprint"
+      [value]="t.total_tokens"
+      unit="tok"
+      [description]="tokenDescription()"
+    >
+      <pwa-badge kpi-badge variant="info" [label]="t.gen_ai_system" />
+    </pwa-kpi-card>
+
+    <pwa-kpi-card
+      label="Unit Economics"
+      [value]="t.actual_billed_cost_usd | decimalDisplay: 'usdMicro'"
+      unit="billed"
+      [description]="'Shadow: ' + (t.theoretical_cost_usd | decimalDisplay: 'usdMicro')"
+    >
+      <pwa-badge
+        kpi-badge
+        [variant]="unitCostSloBadge().variant"
+        [label]="unitCostSloBadge().label"
+      />
+    </pwa-kpi-card>
+
+    <pwa-kpi-card
+      label="Safety &amp; Grounding"
+      [value]="guardrailStatusValue()"
+      [description]="pipelineFootprint()"
+    >
+      <pwa-badge
+        kpi-badge
+        [variant]="guardrailVariant()"
+        [label]="refusedByGuardrail() ? 'MiFID II' : 'Exact Decimal'"
+      />
+    </pwa-kpi-card>
+  </div>
+</section>

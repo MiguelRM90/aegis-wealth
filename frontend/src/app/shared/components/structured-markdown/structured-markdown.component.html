@@ -1,0 +1,78 @@
+<div class="md-prose">
+  @for (block of blocks(); track $index) {
+    @switch (block.kind) {
+      @case ('paragraph') {
+        <p class="md-paragraph">
+          @for (run of block.runs; track $index) {
+            @switch (run.kind) {
+              @case ('text') {
+                <span>{{ run.text }}</span>
+              }
+              @case ('code') {
+                <code class="md-inline-code">{{ run.text }}</code>
+              }
+              @case ('italic') {
+                <em>{{ run.text }}</em>
+              }
+              @case ('bold') {
+                <strong class="md-strong">
+                  @for (leaf of run.children; track $index) {
+                    @switch (leaf.kind) {
+                      @case ('text') {
+                        <span>{{ leaf.text }}</span>
+                      }
+                      @case ('code') {
+                        <code class="md-inline-code">{{ leaf.text }}</code>
+                      }
+                      @case ('italic') {
+                        <em>{{ leaf.text }}</em>
+                      }
+                    }
+                  }
+                </strong>
+              }
+            }
+          }
+        </p>
+      }
+      @case ('bullet-list') {
+        <ul class="md-list">
+          @for (item of block.items; track $index) {
+            <li class="md-list-item">
+              @for (run of item; track $index) {
+                @switch (run.kind) {
+                  @case ('text') {
+                    <span>{{ run.text }}</span>
+                  }
+                  @case ('code') {
+                    <code class="md-inline-code">{{ run.text }}</code>
+                  }
+                  @case ('italic') {
+                    <em>{{ run.text }}</em>
+                  }
+                  @case ('bold') {
+                    <strong class="md-strong">
+                      @for (leaf of run.children; track $index) {
+                        @switch (leaf.kind) {
+                          @case ('text') {
+                            <span>{{ leaf.text }}</span>
+                          }
+                          @case ('code') {
+                            <code class="md-inline-code">{{ leaf.text }}</code>
+                          }
+                          @case ('italic') {
+                            <em>{{ leaf.text }}</em>
+                          }
+                        }
+                      }
+                    </strong>
+                  }
+                }
+              }
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</div>

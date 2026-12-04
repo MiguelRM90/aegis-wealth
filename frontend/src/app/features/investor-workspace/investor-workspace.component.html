@@ -1,0 +1,34 @@
+<div class="investor-column">
+  @if (operatingMode() === 'replay') {
+    <app-scenario-selector
+      [scenarios]="scenarios()"
+      [selectedScenarioId]="selectedScenarioId()"
+      (scenarioSelected)="scenarioSelected.emit($event)"
+    />
+  } @else {
+    <app-live-query-composer
+      [connectionState]="liveConnection()"
+      [health]="liveHealth()"
+      [connectionError]="liveConnectionError()"
+      [queryError]="liveQueryError()"
+      [isSubmitting]="isSubmittingQuery()"
+      [turns]="liveTurns()"
+      [selectedTurnId]="selectedLiveTurnId()"
+      (submitQuery)="submitLiveQuery.emit($event)"
+      (retryConnection)="retryLiveConnection.emit()"
+      (switchToReplay)="switchToReplay.emit()"
+      (selectTurn)="selectLiveTurn.emit($event)"
+    />
+  }
+
+  @if (activeResponse(); as response) {
+    <app-answer-panel [response]="response" />
+
+    <app-citations-card
+      [groundingReport]="response.grounding_report"
+      [retrievedChunks]="response.retrieved_chunks"
+      [refusedByGuardrail]="response.refused_by_guardrail"
+      (inspectChunk)="inspectChunk.emit($event)"
+    />
+  }
+</div>

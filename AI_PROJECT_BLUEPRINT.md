@@ -125,7 +125,7 @@ Agent rules, blueprint, ADRs, repository hygiene, first commit.
 - **4.3 Cost optimization experiments**: semantic caching and small-to-large model routing, kept only if the evals prove they hold accuracy.
 - **4.4 Model comparator**: Markdown report comparing models on accuracy, latency, and cost per 1,000 queries.
 
-### Phase 5 — White-Box Angular PWA & Executive Documentation
+### Phase 5 — White-Box Angular PWA & Executive Documentation ✅
 - **Learning goal**: communicating AI architecture and measured ROI to technical and executive audiences.
 - **5.1 Investor UI + Engineering Inspector**: decision graph, hybrid retrieval scores, tool calls, cost and latency per step.
 - **5.2 Operating modes**: Trace Replay (default, GitHub Pages) and Live (local backend).

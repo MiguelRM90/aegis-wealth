@@ -1,0 +1,91 @@
+<pwa-header
+  title="Aegis Wealth"
+  subtitle="Neuro-Symbolic Hybrid RAG &amp; Spanish IRPF Engine"
+  badgeText="White-Box PWA"
+>
+  <div header-logo class="brand-emblem" aria-hidden="true">
+    <svg viewBox="0 0 36 36" class="brand-emblem__svg">
+      <path
+        d="M18 3 L31 8.5 V18 C31 26.2 25.4 31.6 18 34 C10.6 31.6 5 26.2 5 18 V8.5 Z"
+        fill="currentColor"
+      />
+      <path
+        d="M13 18.5 L16.8 22.3 L23.5 14.2"
+        fill="none"
+        stroke="#ffffff"
+        stroke-width="2.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </div>
+
+  <div header-actions class="header-toolbar">
+    <div class="mode-switch" role="group" aria-label="Operating mode">
+      <button
+        type="button"
+        class="mode-switch__btn"
+        [class.mode-switch__btn--active]="operatingMode() === 'replay'"
+        [attr.aria-pressed]="operatingMode() === 'replay'"
+        (click)="modeChanged.emit('replay')"
+      >
+        Trace Replay
+      </button>
+      <button
+        type="button"
+        class="mode-switch__btn"
+        [class.mode-switch__btn--active]="operatingMode() === 'live'"
+        [attr.aria-pressed]="operatingMode() === 'live'"
+        (click)="modeChanged.emit('live')"
+      >
+        Live API
+      </button>
+    </div>
+
+    <pwa-badge
+      [variant]="statusBadge().variant"
+      [label]="statusBadge().label"
+      [showDot]="true"
+      [pulseDot]="operatingMode() === 'live' && liveConnection() === 'connected'"
+    />
+
+    @if (traceId()) {
+      <button
+        type="button"
+        class="pwa-btn pwa-btn--soft pwa-btn--sm"
+        (click)="inspectOtel.emit()"
+      >
+        <span class="aegis-tabular">OTel gen_ai.*</span>
+      </button>
+    }
+
+    <button
+      type="button"
+      class="pwa-btn pwa-btn--secondary pwa-btn--icon"
+      [attr.aria-label]="theme.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
+      (click)="theme.toggleTheme()"
+    >
+      @if (theme.isDark()) {
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="theme-icon">
+          <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2" />
+          <path
+            d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+      } @else {
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="theme-icon">
+          <path
+            d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+        </svg>
+      }
+    </button>
+  </div>
+</pwa-header>

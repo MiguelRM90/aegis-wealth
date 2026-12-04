@@ -1,0 +1,8 @@
+/dist
+/tmp
+/out-tsc
+/node_modules
+/.angular
+.DS_Store
+npm-debug.log*
+pnpm-debug.log*

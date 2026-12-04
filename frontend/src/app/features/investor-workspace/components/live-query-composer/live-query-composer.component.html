@@ -1,0 +1,165 @@
+<section class="pwa-card composer-card" aria-labelledby="live-composer-heading">
+  <div class="composer-card__header">
+    <div>
+      <h2 id="live-composer-heading" class="composer-card__title">
+        Live Local Neuro-Symbolic Query
+      </h2>
+      <p class="composer-card__subtitle">
+        Executes against your local loopback FastAPI server (127.0.0.1:8000); API keys stay strictly
+        in <code class="composer-inline-code">backend/.env</code>.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="pwa-btn pwa-btn--secondary pwa-btn--sm"
+      [disabled]="connectionState() === 'checking'"
+      (click)="retryConnection.emit()"
+    >
+      {{ connectionState() === 'checking' ? 'Checking...' : 'Check Health' }}
+    </button>
+  </div>
+
+  @if (connectionState() === 'unreachable') {
+    <div class="connection-notice connection-notice--offline" role="alert">
+      <div class="connection-notice__header">
+        <pwa-badge variant="danger" label="127.0.0.1:8000 Unreachable" />
+        <span class="connection-notice__detail">{{ connectionError() }}</span>
+      </div>
+      <p class="connection-notice__help">
+        Start the loopback-protected backend locally with your free Gemini key in
+        <code>backend/.env</code>:
+      </p>
+      <pre class="connection-notice__cmd aegis-tabular"><code>cd backend &amp;&amp; uv run python -m aegis_wealth.api.server --live</code></pre>
+      <div class="connection-notice__actions">
+        <button
+          type="button"
+          class="pwa-btn pwa-btn--primary pwa-btn--sm"
+          (click)="retryConnection.emit()"
+        >
+          Retry Connection
+        </button>
+        <button
+          type="button"
+          class="pwa-btn pwa-btn--secondary pwa-btn--sm"
+          (click)="switchToReplay.emit()"
+        >
+          Return to Trace Replay
+        </button>
+      </div>
+    </div>
+  } @else if (health(); as info) {
+    <div class="connection-notice connection-notice--online">
+      <pwa-badge
+        [variant]="info.runtime_mode === 'live_gemini' ? 'success' : 'warning'"
+        [label]="
+          info.runtime_mode === 'live_gemini'
+            ? 'Gemini Live · ' + info.active_model
+            : 'Offline Fake Sandbox · Start with --live for Gemini'
+        "
+        [showDot]="true"
+      />
+      <span class="connection-notice__tools aegis-tabular">
+        {{ info.registered_tool_count }} Decimal tools active
+      </span>
+    </div>
+  }
+
+  <div class="prompt-chips" role="group" aria-label="Sample prompts">
+    @for (item of suggestedPrompts; track item.label) {
+      <button
+        type="button"
+        class="pwa-btn pwa-btn--secondary pwa-btn--chip"
+        (click)="applySuggestion(item.prompt)"
+      >
+        {{ item.label }}
+      </button>
+    }
+  </div>
+
+  <form class="composer-form" (submit)="onSubmit($event)">
+    <div class="pwa-input-group">
+      <label for="live-investor-query" class="pwa-label">
+        <span>European ETF / Index Fund or Spanish IRPF Question</span>
+      </label>
+      <span id="live-query-hint" class="pwa-hint">
+        Never enter personal identity data or real brokerage account numbers (ADR-0003).
+      </span>
+      <textarea
+        id="live-investor-query"
+        name="query"
+        rows="3"
+        class="pwa-textarea composer-textarea"
+        aria-describedby="live-query-hint"
+        placeholder="e.g., Compare 20-year TER drag on 15,000 EUR at 7% gross return between IE00BK5BQT80 and a 1.50% TER fund..."
+        [ngModel]="draftQuery()"
+        (ngModelChange)="draftQuery.set($event)"
+        required
+      ></textarea>
+    </div>
+
+    <div class="composer-controls">
+      <div class="composer-topk">
+        <label for="live-top-k" class="pwa-label">Hybrid RAG top_k</label>
+        <select
+          id="live-top-k"
+          name="topK"
+          class="pwa-select composer-select"
+          [ngModel]="selectedTopK()"
+          (ngModelChange)="selectedTopK.set(+$event)"
+        >
+          <option [ngValue]="3">3 chunks</option>
+          <option [ngValue]="5">5 chunks (default)</option>
+          <option [ngValue]="8">8 chunks</option>
+          <option [ngValue]="10">10 chunks</option>
+        </select>
+      </div>
+
+      <button
+        type="submit"
+        class="pwa-btn pwa-btn--primary"
+        [disabled]="
+          isSubmitting() || connectionState() !== 'connected' || draftQuery().trim().length === 0
+        "
+      >
+        @if (isSubmitting()) {
+          <span class="btn-spinner pwa-animate-spin" aria-hidden="true"></span>
+          <span>Executing State Machine...</span>
+        } @else {
+          <span>Run Neuro-Symbolic Query</span>
+        }
+      </button>
+    </div>
+  </form>
+
+  @if (queryError(); as err) {
+    <div class="pwa-banner pwa-banner--warning" role="alert">
+      {{ err }}
+    </div>
+  }
+
+  @if (turns().length > 0) {
+    <div class="session-history">
+      <span class="session-history__title">Session Execution Log ({{ turns().length }})</span>
+      <ul role="list" class="session-history__list">
+        @for (turn of turns(); track turn.turn_id) {
+          @let isCurrent = turn.turn_id === selectedTurnId();
+          <li>
+            <button
+              type="button"
+              class="session-turn-btn"
+              [class.session-turn-btn--active]="isCurrent"
+              [attr.aria-pressed]="isCurrent"
+              (click)="selectTurn.emit(turn.turn_id)"
+            >
+              <span class="session-turn-btn__query">{{ turn.response.user_query }}</span>
+              <span class="session-turn-btn__meta aegis-tabular">
+                {{ turn.created_at_label }} · {{ turn.response.trace.total_latency_ms.toFixed(0) }} ms
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</section>

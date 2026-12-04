@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="Aegis Wealth Shield">
+  <rect width="192" height="192" rx="40" fill="#0f172a" />
+  <rect x="14" y="14" width="164" height="164" rx="30" fill="#1e1b4b" stroke="#4f46e5" stroke-width="4" />
+  <path d="M96 36 L144 56 V96 C144 128 122 150 96 160 C70 150 48 128 48 96 V56 Z" fill="#4f46e5" />
+  <path d="M96 52 L128 66 V95 C128 118 113 135 96 143 C79 135 64 118 64 95 V66 Z" fill="#0f172a" />
+  <path d="M80 102 L92 114 L116 84" fill="none" stroke="#818cf8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,23 @@
+@if (rows().length === 0) {
+  <p class="payload-empty">{{ emptyLabel() }}</p>
+} @else {
+  <dl class="payload-list">
+    @for (row of rows(); track row.path) {
+      <div class="payload-row">
+        <dt class="payload-key aegis-tabular">{{ row.path }}</dt>
+        <dd class="payload-value-wrap">
+          @if (row.valueKind === 'decimal-string') {
+            <span class="payload-decimal-tag" aria-label="Exact Decimal string">DEC</span>
+            <code class="payload-val payload-val--decimal aegis-tabular">"{{ row.rawValue }}"</code>
+          } @else if (row.valueKind === 'string') {
+            <code class="payload-val payload-val--string aegis-tabular">"{{ row.rawValue }}"</code>
+          } @else if (row.valueKind === 'boolean') {
+            <code class="payload-val payload-val--boolean aegis-tabular">{{ row.rawValue }}</code>
+          } @else {
+            <code class="payload-val aegis-tabular">{{ row.rawValue }}</code>
+          }
+        </dd>
+      </div>
+    }
+  </dl>
+}

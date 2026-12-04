@@ -37,6 +37,14 @@ Act as Principal Solutions Architect, WealthTech product strategist, and Socrati
 - **Type check (strict)**: `uv run pyright` (or `.venv/bin/pyright`)
 - **Architecture contracts**: `uv run lint-imports` (or `.venv/bin/lint-imports`)
 - **Unit & contract tests**: `uv run pytest` (or `.venv/bin/pytest`)
+- **Local Live API server (loopback-only)**: `uv run python -m aegis_wealth.api.server --live`
+- **Export live Trace Replay catalog**: `uv run python -m aegis_wealth.api.trace_exporter --mode live`
 
 ### Frontend (`cd frontend`)
-_To be filled in during Phase 5._
+- **Install / sync**: `pnpm install`
+- **Sync static Trace Replay catalog**: `pnpm run sync:traces`
+- **Type check (strict)**: `pnpm run typecheck`
+- **Unit & contract tests**: `pnpm run test`
+- **Production PWA build**: `pnpm run build`
+- **GitHub Pages build**: `pnpm run build:gh-pages`
+- **Local dev server**: `pnpm run start`

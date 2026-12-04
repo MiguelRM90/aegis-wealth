@@ -1,0 +1,71 @@
+@import "pwa-ui-core/styles";
+
+:root {
+  /* Institutional Indigo Brand Identity */
+  --pwa-brand-500: #4f46e5;
+  --pwa-brand-600: #4338ca;
+  --pwa-brand-soft: light-dark(rgba(79, 70, 229, 0.1), rgba(99, 102, 241, 0.22));
+  --pwa-brand-text: light-dark(#4338ca, #818cf8);
+  --pwa-brand-contrast: #ffffff;
+}
+
+[data-theme="dark"],
+.dark {
+  --pwa-brand-soft: rgba(99, 102, 241, 0.22);
+  --pwa-brand-text: #818cf8;
+}
+
+[data-theme="light"],
+.light {
+  --pwa-brand-soft: rgba(79, 70, 229, 0.1);
+  --pwa-brand-text: #4338ca;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  font-family: var(--pwa-font-sans);
+  background-color: var(--pwa-bg-canvas);
+  color: var(--pwa-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Accessible high-contrast keyboard focus ring */
+:where(a:any-link, button, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--pwa-brand-500);
+  outline-offset: 2px;
+}
+
+/* Accessible skip link */
+.aegis-skip-link {
+  position: absolute;
+  inset-block-start: -999px;
+  inset-inline-start: 1rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  border-radius: var(--pwa-radius-md);
+  background-color: var(--pwa-brand-500);
+  color: var(--pwa-brand-contrast);
+  font-size: var(--pwa-text-xs);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.aegis-skip-link:focus {
+  inset-block-start: 0.75rem;
+}
+
+/* Tabular figures helper for financial and telemetry numbers */
+.aegis-tabular {
+  font-family: var(--pwa-font-mono);
+  font-feature-settings: var(--pwa-font-features);
+}

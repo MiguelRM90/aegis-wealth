@@ -1,0 +1,71 @@
+<section class="pwa-card dag-card" aria-labelledby="dag-inspector-heading">
+  <div class="dag-card__header">
+    <div>
+      <h3 id="dag-inspector-heading" class="dag-card__title">
+        Deterministic Agent State Graph (DAG)
+      </h3>
+      <p class="dag-card__subtitle">
+        Python controls every transition; click any executed node to inspect its OpenTelemetry span.
+      </p>
+    </div>
+    <pwa-badge
+      variant="info"
+      [label]="visitedStates().length + ' / ' + graphNodes().length + ' active'"
+    />
+  </div>
+
+  <ol role="list" class="dag-list">
+    @for (node of graphNodes(); track node.id) {
+      @let isSelected = node.span !== null && selectedSpan()?.span_id === node.span.span_id;
+      <li class="dag-list__item">
+        @if (node.span; as span) {
+          <button
+            type="button"
+            class="dag-node dag-node--interactive"
+            [class.dag-node--visited]="node.status === 'visited'"
+            [class.dag-node--short-circuit]="node.status === 'short-circuit'"
+            [class.dag-node--selected]="isSelected"
+            [attr.aria-pressed]="isSelected"
+            (click)="spanSelected.emit(span.span_id)"
+          >
+            <div class="dag-node__top">
+              <pwa-badge [variant]="node.badgeVariant" [label]="node.badgeLabel" />
+              <div class="dag-node__metrics aegis-tabular">
+                <span>{{ span.latency_ms.toFixed(1) }} ms</span>
+                @if (span.token_usage; as usage) {
+                  <span>· {{ usage.total_tokens }} tok</span>
+                } @else {
+                  <span>· 0 tok</span>
+                }
+              </div>
+            </div>
+            <span class="dag-node__title">{{ node.shortTitle }}</span>
+            <span class="dag-node__role">{{ node.roleSummary }}</span>
+          </button>
+        } @else {
+          <div class="dag-node dag-node--bypassed" aria-label="Bypassed state node">
+            <div class="dag-node__top">
+              <pwa-badge variant="neutral" label="Bypassed (0 I/O)" />
+              <span class="dag-node__metrics aegis-tabular">—</span>
+            </div>
+            <span class="dag-node__title">{{ node.shortTitle }}</span>
+            <span class="dag-node__role">{{ node.roleSummary }}</span>
+          </div>
+        }
+      </li>
+    }
+  </ol>
+
+  @if (selectedSpan(); as activeSpan) {
+    <div class="span-detail">
+      <div class="span-detail__header">
+        <div>
+          <span class="span-detail__eyebrow">Selected OTel Span Attributes</span>
+          <code class="span-detail__id aegis-tabular">{{ activeSpan.step_name }}</code>
+        </div>
+        <span class="span-detail__span-id aegis-tabular">{{ activeSpan.span_id }}</span>
+      </div>
+      <app-payload-viewer [payload]="selectedSpanAttributes()" />
+    </div>
+  }
+</section>

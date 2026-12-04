@@ -1,0 +1,21 @@
+/* Override 4-col breakpoint inside split-pane so KPI cards stay roomy */
+.kpi-strip {
+  container-type: inline-size;
+}
+
+.kpi-strip__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@container (width < 440px) {
+  .kpi-strip__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container (width >= 780px) {
+  .kpi-strip__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

@@ -1,14 +1,18 @@
-name: Backend CI
+name: CI & GitHub Pages
 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  quality-and-tests:
-    name: Ruff, Pyright (strict), import-linter & pytest
+  backend-ci:
+    name: Backend — Ruff, Pyright (strict), import-linter & pytest
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -42,5 +46,91 @@ jobs:
       - name: Enforce hexagonal boundaries with import-linter
         run: uv run lint-imports
 
-      - name: Run deterministic unit & contract tests with 100% domain branch coverage
+      - name: Run deterministic unit & contract tests (100% domain branch coverage)
         run: uv run pytest
+
+  frontend-ci:
+    name: Frontend — TypeScript (strict), Unit Tests & PWA Bundle
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Clone sibling pwa-ui-core design system (ADR-0011)
+        run: git clone --depth 1 https://github.com/MiguelRM90/pwa-ui-core.git ../pwa-ui-core
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: "pnpm"
+          cache-dependency-path: "frontend/pnpm-lock.yaml"
+
+      - name: Ensure pwa-ui-core dist artifacts exist
+        run: |
+          if [ ! -f ../pwa-ui-core/dist/index.js ]; then
+            pnpm --dir ../pwa-ui-core install --frozen-lockfile
+            pnpm --dir ../pwa-ui-core run build
+          fi
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Run strict TypeScript check
+        working-directory: frontend
+        run: pnpm run typecheck
+
+      - name: Run deterministic frontend unit & contract tests
+        working-directory: frontend
+        run: pnpm run test
+
+      - name: Build GitHub Pages PWA bundle (Trace Replay mode)
+        working-directory: frontend
+        run: pnpm run build:gh-pages
+
+      - name: Prepare SPA fallback & verify zero credential artifacts
+        working-directory: frontend/dist/aegis-wealth-pwa/browser
+        run: |
+          cp index.html 404.html
+          touch .nojekyll
+          if grep -R -E "AIza[0-9A-Za-z_-]{12,}" .; then
+            echo "Security gate failed: detected API-key pattern in static bundle."
+            exit 1
+          fi
+
+      - name: Upload GitHub Pages artifact
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist/aegis-wealth-pwa/browser
+
+  deploy-pages:
+    name: Deploy Trace Replay PWA to GitHub Pages
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    needs: [backend-ci, frontend-ci]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: "github-pages"
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Deploy static Trace Replay bundle via OIDC
+        id: deployment
+        uses: actions/deploy-pages@v4

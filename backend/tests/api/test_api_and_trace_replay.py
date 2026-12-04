@@ -1,4 +1,4 @@
-"""Tests for FastAPI endpoints, Composition Root DI, and Trace Replay export (Subtask 3.4)."""
+"""Tests for FastAPI endpoints, loopback security, DI, and Trace Replay export."""
 
 from __future__ import annotations
 
@@ -10,12 +10,18 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
+from aegis_wealth.adapters.llm import GeminiAPIError
 from aegis_wealth.api import (
+    assert_zero_secret_leakage,
     build_curated_trace_replay_catalog,
     create_app,
+    export_trace_catalog_safely,
     get_agent_orchestrator,
+    sanitize_error_detail,
+    validate_loopback_host,
 )
 from aegis_wealth.application import (
+    AgentOrchestrator,
     TraceReplayCatalog,
     TraceReplayScenario,
     load_trace_replay_catalog,
@@ -29,25 +35,36 @@ class _AsgiTestClient:
     def __init__(self, app: FastAPI) -> None:
         self._app = app
 
-    def get(self, url: str) -> httpx.Response:
+    def get(
+        self,
+        url: str,
+        *,
+        headers: dict[str, str] | None = None,
+    ) -> httpx.Response:
         async def _call() -> httpx.Response:
             transport = httpx.ASGITransport(app=self._app)
             async with httpx.AsyncClient(
                 transport=transport,
                 base_url="http://testserver",
             ) as client:
-                return await client.get(url)
+                return await client.get(url, headers=headers)
 
         return anyio.run(_call)
 
-    def post(self, url: str, *, json: dict[str, object]) -> httpx.Response:
+    def post(
+        self,
+        url: str,
+        *,
+        json: dict[str, object],
+        headers: dict[str, str] | None = None,
+    ) -> httpx.Response:
         async def _call() -> httpx.Response:
             transport = httpx.ASGITransport(app=self._app)
             async with httpx.AsyncClient(
                 transport=transport,
                 base_url="http://testserver",
             ) as client:
-                return await client.post(url, json=json)
+                return await client.post(url, json=json, headers=headers)
 
         return anyio.run(_call)
 
@@ -61,6 +78,8 @@ def test_health_and_tools_listing_endpoints() -> None:
         "status": "ok",
         "service": "aegis-wealth-api",
         "version": "0.1.0",
+        "runtime_mode": "offline_fake",
+        "active_model": "gemini-2.5-flash",
         "registered_tool_count": 11,
         "replay_scenario_count": 4,
     }
@@ -72,10 +91,82 @@ def test_health_and_tools_listing_endpoints() -> None:
     assert tools_payload[0]["name"] == "inspect_isin"
 
 
+def test_loopback_origin_guard_and_strict_cors_headers() -> None:
+    client = _AsgiTestClient(create_app())
+
+    # Allowed Angular dev server origin
+    allowed_resp = client.get(
+        "/api/v1/health",
+        headers={"Origin": "http://localhost:4200"},
+    )
+    assert allowed_resp.status_code == 200
+    assert allowed_resp.headers.get("access-control-allow-origin") == "http://localhost:4200"
+
+    # External website tab attempting drive-by localhost abuse -> blocked with 403
+    for untrusted_origin in (
+        "https://attacker.example",
+        "http://192.168.1.44:4200",
+        "null",
+    ):
+        blocked_resp = client.post(
+            "/api/v1/agent/query",
+            json={"query": "¿Cuál es el TER del ETF IE00BK5BQT80?"},
+            headers={"Origin": untrusted_origin},
+        )
+        assert blocked_resp.status_code == 403
+        assert "loopback origins" in cast(dict[str, str], blocked_resp.json())["detail"]
+
+
+def test_api_key_redaction_and_loopback_host_enforcement(tmp_path: Path) -> None:
+    fake_secret = "AIzaSyDummyTestKey1234567890abcdef"
+    leaked_msg = f"Upstream error with key={fake_secret} and x-goog-api-key: {fake_secret}"
+    sanitized = sanitize_error_detail(leaked_msg)
+    assert fake_secret not in sanitized
+    assert "[REDACTED_API_KEY]" in sanitized
+
+    # Verify GeminiAPIError mapping (429 & 502) never leaks credentials in HTTP responses
+    class _FailingOrchestrator:
+        def run(self, user_query: str, *, top_k: int = 5) -> object:
+            raise GeminiAPIError(f"Quota exceeded for {fake_secret}", status_code=429)
+
+    app = create_app()
+    app.dependency_overrides[get_agent_orchestrator] = lambda: cast(
+        AgentOrchestrator, _FailingOrchestrator()
+    )
+    client = _AsgiTestClient(app)
+    err_resp = client.post(
+        "/api/v1/agent/query",
+        json={"query": "Consulta de prueba"},
+    )
+    assert err_resp.status_code == 429
+    err_detail = cast(dict[str, str], err_resp.json())["detail"]
+    assert fake_secret not in err_detail
+    assert "[REDACTED_API_KEY]" in err_detail
+
+    # Server bind guard rejects 0.0.0.0 and external IPs
+    assert validate_loopback_host("127.0.0.1") == "127.0.0.1"
+    assert validate_loopback_host("localhost") == "localhost"
+    with pytest.raises(ValueError, match="Refusing non-loopback bind host"):
+        validate_loopback_host("0.0.0.0")
+
+    # Trace exporter security gate blocks any accidental secret serialization
+    with pytest.raises(RuntimeError, match="Security gate aborted export"):
+        assert_zero_secret_leakage('{"note": "my-secret-value"}', ["my-secret-value"])
+    with pytest.raises(RuntimeError, match="Security gate aborted export"):
+        assert_zero_secret_leakage(f'{{"note": "{fake_secret}"}}', [])
+
+    safe_out = tmp_path / "safe_catalog.json"
+    export_trace_catalog_safely(
+        build_curated_trace_replay_catalog(),
+        safe_out,
+        secrets_to_check=[fake_secret],
+    )
+    assert safe_out.is_file()
+
+
 def test_execute_tool_endpoint_success_and_error_mappings() -> None:
     client = _AsgiTestClient(create_app())
 
-    # 1. Successful deterministic tool execution
     ok_resp = client.post(
         "/api/v1/tools/execute",
         json={
@@ -97,7 +188,6 @@ def test_execute_tool_endpoint_success_and_error_mappings() -> None:
         "currency": "EUR",
     }
 
-    # 2. Unknown tool -> 404 Not Found
     not_found_resp = client.post(
         "/api/v1/tools/execute",
         json={"tool_name": "unknown_tool", "arguments": {}},
@@ -106,7 +196,6 @@ def test_execute_tool_endpoint_success_and_error_mappings() -> None:
     not_found_body = cast(dict[str, str], not_found_resp.json())
     assert "not registered" in not_found_body["detail"]
 
-    # 3. Binary float argument -> 422 Unprocessable Content
     float_resp = client.post(
         "/api/v1/tools/execute",
         json={
@@ -123,7 +212,6 @@ def test_execute_tool_endpoint_success_and_error_mappings() -> None:
     float_body = cast(dict[str, str], float_resp.json())
     assert "Float and boolean values are forbidden" in float_body["detail"]
 
-    # 4. Domain invariant violation (ETF in Art. 94 fund transfer) -> 422
     domain_err_resp = client.post(
         "/api/v1/tools/execute",
         json={
@@ -162,14 +250,12 @@ def test_agent_query_endpoint_and_dependency_override() -> None:
     trace = cast(dict[str, object], payload["trace"])
     assert trace["actual_billed_cost_usd"] == "0.000000"
 
-    # Whitespace-only query triggers 422
     empty_resp = client.post(
         "/api/v1/agent/query",
         json={"query": "   ", "top_k": 3},
     )
     assert empty_resp.status_code == 422
 
-    # Verify dependency_overrides compatibility (equivalent to ASP.NET ConfigureTestServices)
     default_orch = get_agent_orchestrator()
     app.dependency_overrides[get_agent_orchestrator] = lambda: default_orch
     override_resp = client.post(
@@ -198,13 +284,11 @@ def test_trace_replay_endpoint_and_json_catalog_round_trip(tmp_path: Path) -> No
     ]
     assert catalog.scenarios[3].response.refused_by_guardrail is True
 
-    # Round-trip save and load to tmp_path
     out_file = tmp_path / "traces" / "replay.json"
     save_trace_replay_catalog(catalog, out_file)
     loaded = load_trace_replay_catalog(out_file)
     assert loaded == catalog
 
-    # Verify committed backend/data/trace_replay_catalog.json matches canonical catalog
     canonical_path = Path(__file__).resolve().parents[2] / "data" / "trace_replay_catalog.json"
     assert canonical_path.is_file()
     committed_catalog = load_trace_replay_catalog(canonical_path)

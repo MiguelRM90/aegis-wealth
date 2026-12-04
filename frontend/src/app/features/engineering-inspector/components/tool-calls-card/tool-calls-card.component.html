@@ -1,0 +1,54 @@
+<section class="pwa-card tools-card" aria-labelledby="tool-registry-heading">
+  <div class="tools-card__header">
+    <div>
+      <h3 id="tool-registry-heading" class="tools-card__title">
+        In-Process Decimal ToolRegistry (ADR-0008 &amp; ADR-0010)
+      </h3>
+      <p class="tools-card__subtitle">
+        Zero LLM arithmetic: Python executes exact base-10 Decimal engines and serializes strings.
+      </p>
+    </div>
+    <pwa-badge
+      [variant]="toolCalls().length > 0 ? 'success' : 'neutral'"
+      [label]="toolCalls().length + ' invocation(s)'"
+    />
+  </div>
+
+  @if (toolCalls().length === 0) {
+    <p class="tools-empty">
+      @if (refusedByGuardrail()) {
+        Zero domain tools invoked: request halted by MiFID II compliance gate at Node 1.
+      } @else {
+        Zero quantitative tools invoked: purely documentary PRIIPs KID resolution.
+      }
+    </p>
+  } @else {
+    <div class="tools-stack">
+      @for (call of toolCalls(); track call.tool_name + $index) {
+        <article class="tool-invocation">
+          <header class="tool-invocation__header">
+            <div class="tool-invocation__identity">
+              <span class="tool-invocation__badge">TOOL</span>
+              <code class="tool-invocation__name aegis-tabular">{{ call.tool_name }}</code>
+            </div>
+            <span class="tool-invocation__latency aegis-tabular">
+              {{ call.latency_ms.toFixed(1) }} ms · ROUND_HALF_UP
+            </span>
+          </header>
+
+          <div class="pwa-grid-2 tool-invocation__io">
+            <div class="tool-io-pane">
+              <span class="tool-io-pane__title">Normalized Arguments (StrictDecimal)</span>
+              <app-payload-viewer [payload]="call.normalized_arguments" />
+            </div>
+
+            <div class="tool-io-pane">
+              <span class="tool-io-pane__title">Deterministic Domain Output</span>
+              <app-payload-viewer [payload]="call.serialized_output" />
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,59 @@
+.brand-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.35rem;
+  block-size: 2.35rem;
+  border-radius: var(--pwa-radius-md);
+  background-color: var(--pwa-brand-soft);
+  color: var(--pwa-brand-500);
+  border: 1px solid rgba(79, 70, 229, 0.28);
+  flex-shrink: 0;
+}
+
+.brand-emblem__svg {
+  inline-size: 1.45rem;
+  block-size: 1.45rem;
+}
+
+.header-toolbar {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem;
+  border-radius: var(--pwa-radius-md);
+  background-color: var(--pwa-bg-subtle);
+  border: 1px solid var(--pwa-border);
+}
+
+.mode-switch__btn {
+  min-block-size: 32px;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: var(--pwa-radius-sm);
+  background: transparent;
+  font-family: var(--pwa-font-sans);
+  font-size: var(--pwa-text-2xs);
+  font-weight: 700;
+  color: var(--pwa-text-secondary);
+  cursor: pointer;
+  transition: var(--pwa-transition-tactile);
+}
+
+.mode-switch__btn--active {
+  background-color: var(--pwa-brand-500);
+  color: var(--pwa-brand-contrast);
+  border-color: var(--pwa-brand-600);
+  box-shadow: var(--pwa-shadow-sm);
+}
+
+.theme-icon {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+}

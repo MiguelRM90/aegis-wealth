@@ -1,0 +1,35 @@
+{
+  "name": "aegis-wealth-pwa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "White-Box Angular 22 PWA & Engineering Inspector for Aegis Wealth",
+  "scripts": {
+    "ng": "ng",
+    "sync:traces": "node scripts/sync-traces.mjs",
+    "start": "pnpm run sync:traces && ng serve",
+    "build": "pnpm run sync:traces && ng build --configuration production",
+    "build:gh-pages": "pnpm run sync:traces && ng build --configuration production --base-href /aegis-wealth/",
+    "watch": "ng build --watch --configuration development",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json",
+    "test": "node scripts/run-tests.mjs"
+  },
+  "dependencies": {
+    "@angular/common": "^22.2.0",
+    "@angular/compiler": "^22.2.0",
+    "@angular/core": "^22.2.0",
+    "@angular/forms": "^22.2.0",
+    "@angular/platform-browser": "^22.2.0",
+    "@angular/router": "^22.2.0",
+    "@angular/service-worker": "^22.2.0",
+    "pwa-ui-core": "file:../../pwa-ui-core",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.8.1",
+    "zone.js": "~0.15.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.2.0",
+    "@angular/cli": "^22.2.0",
+    "@angular/compiler-cli": "^22.2.0",
+    "typescript": "~6.0.2"
+  }
+}

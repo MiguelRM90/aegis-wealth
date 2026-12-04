@@ -1,0 +1,102 @@
+.tools-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.tools-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.tools-card__title {
+  margin: 0;
+  font-size: var(--pwa-text-base);
+  font-weight: 700;
+  color: var(--pwa-text-primary);
+}
+
+.tools-card__subtitle {
+  margin: 0.2rem 0 0;
+  font-size: var(--pwa-text-xs);
+  color: var(--pwa-text-secondary);
+}
+
+.tools-empty {
+  margin: 0;
+  padding: 0.875rem 1rem;
+  border-radius: var(--pwa-radius-md);
+  background-color: var(--pwa-bg-subtle);
+  border: 1px solid var(--pwa-border-subtle);
+  font-size: var(--pwa-text-xs);
+  color: var(--pwa-text-secondary);
+}
+
+.tools-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.tool-invocation {
+  padding: 0.875rem;
+  border-radius: var(--pwa-radius-md);
+  background-color: var(--pwa-bg-subtle);
+  border: 1px solid var(--pwa-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.tool-invocation__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tool-invocation__identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.tool-invocation__badge {
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--pwa-radius-sm);
+  background-color: var(--pwa-brand-500);
+  color: var(--pwa-brand-contrast);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.tool-invocation__name {
+  font-size: var(--pwa-text-xs);
+  font-weight: 700;
+  color: var(--pwa-text-primary);
+}
+
+.tool-invocation__latency {
+  font-size: var(--pwa-text-2xs);
+  color: var(--pwa-text-secondary);
+}
+
+.tool-io-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-inline-size: 0;
+}
+
+.tool-io-pane__title {
+  font-size: var(--pwa-text-2xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pwa-text-secondary);
+}

@@ -1,0 +1,62 @@
+@let res = response();
+
+<article class="pwa-card answer-card" aria-labelledby="investor-answer-heading">
+  <header class="answer-card__header">
+    <div class="answer-card__badges">
+      <pwa-badge
+        [variant]="intentBadge().variant"
+        [label]="intentBadge().label"
+        [showDot]="true"
+      />
+      <pwa-badge
+        [variant]="integrityBadge().variant"
+        [label]="integrityBadge().label"
+      />
+      @if (res.resolved_isin_filter) {
+        <span class="isin-pill aegis-tabular">ISIN: {{ res.resolved_isin_filter.value }}</span>
+      }
+    </div>
+    <h2 id="investor-answer-heading" class="pwa-sr-only">Investor Query and Grounded Resolution</h2>
+  </header>
+
+  <div class="query-box">
+    <span class="query-box__eyebrow">Investor Query</span>
+    <p class="query-box__text">{{ res.user_query }}</p>
+  </div>
+
+  <div class="planner-strip">
+    <div class="planner-strip__row">
+      <span class="planner-strip__label">Planner Rationale</span>
+      <span class="planner-strip__value">{{ res.intent_plan.reasoning }}</span>
+    </div>
+    @if (res.intent_plan.rewritten_query) {
+      <div class="planner-strip__row">
+        <span class="planner-strip__label">Rewritten RAG Query</span>
+        <code class="planner-strip__code aegis-tabular">{{ res.intent_plan.rewritten_query }}</code>
+      </div>
+    }
+  </div>
+
+  <div
+    class="answer-body"
+    [class.answer-body--guardrail]="res.refused_by_guardrail"
+  >
+    <div class="answer-body__label">
+      {{ res.refused_by_guardrail ? 'Regulatory Guardrail Output' : 'Grounded Neuro-Symbolic Answer' }}
+    </div>
+    <app-structured-markdown [content]="res.answer_markdown" />
+  </div>
+
+  <footer class="regulatory-disclosure" aria-label="EU AI Act and MiFID II Transparency Notice">
+    <svg aria-hidden="true" viewBox="0 0 24 24" class="regulatory-disclosure__icon">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8" />
+      <path
+        d="M12 10.5v5.5M12 7.5h.01"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </svg>
+    <p class="regulatory-disclosure__text">{{ res.regulatory_disclaimer }}</p>
+  </footer>
+</article>

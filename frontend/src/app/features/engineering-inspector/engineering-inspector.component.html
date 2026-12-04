@@ -1,0 +1,44 @@
+@let res = response();
+
+<div class="inspector-column">
+  <div class="inspector-header">
+    <div>
+      <h2 class="inspector-header__title">White-Box Engineering Inspector</h2>
+      <p class="inspector-header__subtitle">
+        Trace ID:
+        <code class="inspector-header__trace aegis-tabular">{{ res.trace.trace_id }}</code>
+      </p>
+    </div>
+    <button
+      type="button"
+      class="pwa-btn pwa-btn--secondary pwa-btn--sm"
+      (click)="inspectOtel.emit()"
+    >
+      Raw OTel Export
+    </button>
+  </div>
+
+  <app-telemetry-kpi-strip
+    [trace]="res.trace"
+    [groundingVerified]="res.grounding_report.grounding_verified"
+    [refusedByGuardrail]="res.refused_by_guardrail"
+  />
+
+  <app-state-machine-graph
+    [visitedStates]="res.visited_states"
+    [trace]="res.trace"
+    [selectedSpan]="selectedSpan()"
+    (spanSelected)="spanSelected.emit($event)"
+  />
+
+  <app-hybrid-retrieval-card
+    [chunks]="res.retrieved_chunks"
+    [isinFilter]="res.resolved_isin_filter?.value ?? null"
+    (inspectChunk)="inspectChunk.emit($event)"
+  />
+
+  <app-tool-calls-card
+    [toolCalls]="res.trace.tool_calls"
+    [refusedByGuardrail]="res.refused_by_guardrail"
+  />
+</div>

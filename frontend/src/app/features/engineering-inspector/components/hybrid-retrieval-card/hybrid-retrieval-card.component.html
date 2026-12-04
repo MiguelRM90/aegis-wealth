@@ -1,0 +1,88 @@
+<section class="pwa-card rag-card" aria-labelledby="hybrid-rag-heading">
+  <div class="rag-card__header">
+    <div>
+      <h3 id="hybrid-rag-heading" class="rag-card__title">
+        2nd-Gen Hybrid Retrieval (BM25 + sqlite-vec + RRF)
+      </h3>
+      <p class="rag-card__subtitle">
+        Scale-invariant Reciprocal Rank Fusion (k = 60) over structure-aware PRIIPs KID chunks.
+      </p>
+    </div>
+    <div class="rag-card__badges">
+      @if (isinFilter(); as isin) {
+        <pwa-badge variant="info" [label]="'Filter: ' + isin" />
+      }
+      <pwa-badge variant="neutral" [label]="chunks().length + ' chunk(s)'" />
+    </div>
+  </div>
+
+  @if (chunks().length === 0) {
+    <p class="rag-empty">
+      Zero hybrid store queries executed in this turn (short-circuited or retrieval not required).
+    </p>
+  } @else {
+    <div
+      tabindex="0"
+      role="region"
+      aria-labelledby="hybrid-rag-table-caption"
+      class="pwa-table-container rag-table-wrapper"
+    >
+      <table class="pwa-table rag-table">
+        <caption id="hybrid-rag-table-caption" class="pwa-sr-only">
+          Retrieved PRIIPs KID chunks with BM25 lexical scores, vector cosine similarity, and RRF
+          fusion scores
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Chunk &amp; ISIN</th>
+            <th scope="col">PRIIPs Section</th>
+            <th scope="col">BM25 Lexical</th>
+            <th scope="col">Vector Cosine</th>
+            <th scope="col">RRF (k=60)</th>
+            <th scope="col">Content</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of chunks(); track item.chunk.chunk_id) {
+            <tr>
+              <th scope="row" class="rag-row-header">
+                <span class="rag-isin aegis-tabular">{{ item.chunk.metadata.isin.value }}</span>
+                <code class="rag-chunk-id aegis-tabular">{{ item.chunk.chunk_id }}</code>
+              </th>
+              <td>
+                <div class="rag-section-cell">
+                  <span class="rag-section-title">{{ item.chunk.metadata.section_heading }}</span>
+                  <span class="rag-section-sub aegis-tabular">
+                    p.{{ item.chunk.metadata.page_number }} ·
+                    {{ item.chunk.metadata.distribution_policy }}
+                  </span>
+                </div>
+              </td>
+              <td class="aegis-tabular">
+                <span class="score-primary">{{ formatScore(item.bm25_score, 4) }}</span>
+                <span class="score-rank">#{{ item.bm25_rank ?? '—' }}</span>
+              </td>
+              <td class="aegis-tabular">
+                <span class="score-primary">{{ formatScore(item.vector_score, 4) }}</span>
+                <span class="score-rank">#{{ item.vector_rank ?? '—' }}</span>
+              </td>
+              <td class="aegis-tabular">
+                <span class="score-rrf">{{ formatScore(item.rrf_score, 6) }}</span>
+              </td>
+              <td>
+                <button
+                  type="button"
+                  class="pwa-btn pwa-btn--secondary pwa-btn--sm"
+                  [attr.aria-label]="'Inspect chunk ' + item.chunk.chunk_id"
+                  (click)="inspectChunk.emit(item)"
+                >
+                  View Chunk
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

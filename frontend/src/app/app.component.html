@@ -1,0 +1,213 @@
+<a href="#main-workspace" class="aegis-skip-link">Skip to main workspace</a>
+
+<app-header
+  [operatingMode]="store.operatingMode()"
+  [liveConnection]="store.liveConnection()"
+  [liveHealth]="store.liveHealth()"
+  [traceId]="store.activeTrace()?.trace_id ?? null"
+  (modeChanged)="onModeChanged($event)"
+  (inspectOtel)="store.openOtelModal()"
+/>
+
+<main id="main-workspace" class="pwa-container app-shell">
+  <div class="hero-bar">
+    <div>
+      <h1 class="hero-bar__title">
+        White-Box Neuro-Symbolic WealthTech Inspector
+      </h1>
+      <p class="hero-bar__subtitle">
+        European UCITS &amp; PRIIPs KID Hybrid RAG paired with deterministic base-10
+        <code class="hero-bar__code">Decimal</code> Spanish IRPF engines.
+      </p>
+    </div>
+
+    <div class="hero-bar__meta">
+      <pwa-badge variant="info" label="ADR-0003 Zero-Cost Topology" />
+      <pwa-badge variant="success" label="ADR-0010 String Decimals" />
+    </div>
+  </div>
+
+  @if (store.isLoading()) {
+    <div class="pwa-card status-card" role="status">
+      <span class="status-card__spinner pwa-animate-spin" aria-hidden="true"></span>
+      <span>Loading offline Trace Replay catalog...</span>
+    </div>
+  } @else if (store.errorMessage(); as errorMsg) {
+    <div class="pwa-banner pwa-banner--warning" role="alert">
+      <span>{{ errorMsg }}</span>
+      <button
+        type="button"
+        class="pwa-btn pwa-btn--secondary pwa-btn--sm"
+        (click)="store.initialize()"
+      >
+        Retry
+      </button>
+    </div>
+  } @else {
+    <div
+      role="tablist"
+      aria-label="Workspace perspective"
+      class="mobile-perspective-tabs"
+      (keydown)="onTablistKeydown($event)"
+    >
+      <button
+        #investorTabBtn
+        id="tab-investor-view"
+        type="button"
+        role="tab"
+        class="perspective-tab"
+        [attr.aria-selected]="store.mobilePane() === 'investor'"
+        [attr.tabindex]="store.mobilePane() === 'investor' ? 0 : -1"
+        (click)="activateMobilePane('investor')"
+      >
+        Investor UI
+      </button>
+      <button
+        #inspectorTabBtn
+        id="tab-engineering-inspector"
+        type="button"
+        role="tab"
+        class="perspective-tab"
+        [attr.aria-selected]="store.mobilePane() === 'inspector'"
+        [attr.tabindex]="store.mobilePane() === 'inspector' ? 0 : -1"
+        (click)="activateMobilePane('inspector')"
+      >
+        Engineering Inspector
+      </button>
+    </div>
+
+    <div class="dual-workspace">
+      <div
+        id="panel-investor-view"
+        role="tabpanel"
+        aria-labelledby="tab-investor-view"
+        class="dual-workspace__pane"
+        [class.dual-workspace__pane--mobile-hidden]="store.mobilePane() !== 'investor'"
+      >
+        <app-investor-workspace
+          [operatingMode]="store.operatingMode()"
+          [scenarios]="store.scenarios()"
+          [selectedScenarioId]="store.selectedScenarioId()"
+          [activeResponse]="store.activeResponse()"
+          [liveConnection]="store.liveConnection()"
+          [liveHealth]="store.liveHealth()"
+          [liveConnectionError]="store.liveConnectionError()"
+          [liveQueryError]="store.liveQueryError()"
+          [isSubmittingQuery]="store.isSubmittingQuery()"
+          [liveTurns]="store.liveTurns()"
+          [selectedLiveTurnId]="store.selectedLiveTurnId()"
+          (scenarioSelected)="store.selectScenario($event)"
+          (inspectChunk)="store.inspectChunk($event)"
+          (submitLiveQuery)="onLiveQuerySubmit($event)"
+          (retryLiveConnection)="onRetryLiveConnection()"
+          (switchToReplay)="onModeChanged('replay')"
+          (selectLiveTurn)="store.selectLiveTurn($event)"
+        />
+      </div>
+
+      <div
+        id="panel-engineering-inspector"
+        role="tabpanel"
+        aria-labelledby="tab-engineering-inspector"
+        class="dual-workspace__pane"
+        [class.dual-workspace__pane--mobile-hidden]="store.mobilePane() !== 'inspector'"
+      >
+        @if (store.activeResponse(); as response) {
+          <app-engineering-inspector
+            [response]="response"
+            [selectedSpan]="store.selectedSpan()"
+            (spanSelected)="store.selectSpan($event)"
+            (inspectChunk)="store.inspectChunk($event)"
+            (inspectOtel)="store.openOtelModal()"
+          />
+        } @else {
+          <section class="pwa-card inspector-empty" aria-labelledby="inspector-awaiting-heading">
+            <h2 id="inspector-awaiting-heading" class="inspector-empty__title">
+              White-Box Inspector Ready
+            </h2>
+            <p class="inspector-empty__text">
+              Submit a live query in the Investor UI panel to stream real-time state-machine spans,
+              BM25 + Cosine + RRF scores, exact Decimal tool invocations, and OpenTelemetry unit
+              economics.
+            </p>
+          </section>
+        }
+      </div>
+    </div>
+  }
+</main>
+
+<pwa-modal
+  [isOpen]="store.isOtelModalOpen()"
+  title="OpenTelemetry GenAI Trace Export"
+  subtitle="Canonical gen_ai.* semantic attributes and timed execution spans"
+  maxWidth="46rem"
+  (close)="store.closeOtelModal()"
+>
+  <div class="modal-stack">
+    <span class="modal-stack__label">Root Trace Attributes</span>
+    <app-payload-viewer [payload]="otelRootAttributes()" />
+
+    <span class="modal-stack__label">Serialized JSON Payload</span>
+    <pre class="modal-code-block aegis-tabular"><code>{{ formattedOtelJson() }}</code></pre>
+  </div>
+
+  <div modal-footer class="modal-actions">
+    <button
+      type="button"
+      class="pwa-btn pwa-btn--secondary pwa-btn--sm"
+      (click)="store.closeOtelModal()"
+    >
+      Close
+    </button>
+    <button
+      type="button"
+      class="pwa-btn pwa-btn--primary pwa-btn--sm"
+      (click)="copyOtelTrace()"
+    >
+      Copy OTel JSON
+    </button>
+  </div>
+</pwa-modal>
+
+<pwa-modal
+  [isOpen]="store.inspectedChunk() !== null"
+  [title]="
+    store.inspectedChunk()
+      ? 'PRIIPs KID Chunk · ' + store.inspectedChunk()!.chunk.metadata.isin.value
+      : 'PRIIPs KID Chunk'
+  "
+  [subtitle]="store.inspectedChunk()?.chunk?.metadata?.section_heading ?? ''"
+  maxWidth="42rem"
+  (close)="store.closeChunkModal()"
+>
+  @if (store.inspectedChunk(); as scored) {
+    <div class="modal-stack">
+      <div class="chunk-modal-badges">
+        <pwa-badge variant="info" [label]="scored.chunk.metadata.document_id" />
+        <pwa-badge
+          variant="neutral"
+          [label]="'Page ' + scored.chunk.metadata.page_number + ' · ' + scored.chunk.metadata.distribution_policy"
+        />
+        <pwa-badge variant="success" [label]="'RRF ' + scored.rrf_score.toFixed(6)" />
+      </div>
+
+      <span class="modal-stack__label">
+        Structure-Aware Chunk with Contextual Header Injection
+      </span>
+      <pre class="modal-code-block modal-code-block--wrap">{{ scored.chunk.content }}</pre>
+    </div>
+  }
+
+  <div modal-footer class="modal-actions">
+    <button
+      type="button"
+      class="pwa-btn pwa-btn--primary pwa-btn--sm"
+      (click)="store.closeChunkModal()"
+    >
+      Done
+    </button>
+  </div>
+</pwa-modal>
+
+<pwa-toast-container />

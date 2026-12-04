@@ -1,0 +1,181 @@
+.rag-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.rag-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.rag-card__title {
+  margin: 0;
+  font-size: var(--pwa-text-base);
+  font-weight: 700;
+  color: var(--pwa-text-primary);
+}
+
+.rag-card__subtitle {
+  margin: 0.2rem 0 0;
+  font-size: var(--pwa-text-xs);
+  color: var(--pwa-text-secondary);
+}
+
+.rag-card__badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.rag-empty {
+  margin: 0;
+  padding: 0.875rem 1rem;
+  border-radius: var(--pwa-radius-md);
+  background-color: var(--pwa-bg-subtle);
+  border: 1px solid var(--pwa-border-subtle);
+  font-size: var(--pwa-text-xs);
+  color: var(--pwa-text-secondary);
+}
+
+.rag-table-wrapper {
+  container-type: inline-size;
+  max-inline-size: 100%;
+}
+
+.rag-table {
+  --col-2: "PRIIPs Section";
+  --col-3: "BM25 Lexical";
+  --col-4: "Vector Cosine";
+  --col-5: "RRF (k=60)";
+  --col-6: "Content";
+}
+
+.rag-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+
+.rag-row-header {
+  font-weight: 600;
+  background-color: var(--pwa-bg-card);
+}
+
+.rag-isin {
+  display: block;
+  font-size: var(--pwa-text-xs);
+  font-weight: 700;
+  color: var(--pwa-brand-text);
+}
+
+.rag-chunk-id {
+  display: block;
+  font-size: var(--pwa-text-2xs);
+  color: var(--pwa-text-secondary);
+}
+
+.rag-section-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.rag-section-title {
+  font-weight: 600;
+  color: var(--pwa-text-primary);
+}
+
+.rag-section-sub {
+  font-size: var(--pwa-text-2xs);
+  color: var(--pwa-text-secondary);
+}
+
+.score-primary {
+  font-weight: 600;
+  color: var(--pwa-text-primary);
+}
+
+.score-rank {
+  margin-inline-start: 0.35rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: var(--pwa-radius-sm);
+  background-color: var(--pwa-bg-subtle);
+  font-size: var(--pwa-text-2xs);
+  color: var(--pwa-text-secondary);
+}
+
+.score-rrf {
+  font-weight: 700;
+  color: var(--pwa-brand-text);
+}
+
+/* Container-aware stacked layout for narrow viewports or split columns */
+@container (width < 580px) {
+  .rag-table,
+  .rag-table thead,
+  .rag-table tbody,
+  .rag-table tr,
+  .rag-table th,
+  .rag-table td {
+    display: block;
+  }
+
+  .rag-table thead {
+    display: none;
+  }
+
+  .rag-table tr {
+    border-block-end: 2px solid var(--pwa-border);
+  }
+
+  .rag-table tr:last-child {
+    border-block-end: none;
+  }
+
+  .rag-row-header {
+    background-color: var(--pwa-bg-subtle);
+    border-block-end: 1px solid var(--pwa-border);
+  }
+
+  .rag-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.55rem 0.875rem;
+  }
+
+  .rag-table td:nth-child(2)::before {
+    content: var(--col-2);
+    font-weight: 700;
+    color: var(--pwa-text-secondary);
+  }
+
+  .rag-table td:nth-child(3)::before {
+    content: var(--col-3);
+    font-weight: 700;
+    color: var(--pwa-text-secondary);
+  }
+
+  .rag-table td:nth-child(4)::before {
+    content: var(--col-4);
+    font-weight: 700;
+    color: var(--pwa-text-secondary);
+  }
+
+  .rag-table td:nth-child(5)::before {
+    content: var(--col-5);
+    font-weight: 700;
+    color: var(--pwa-text-secondary);
+  }
+
+  .rag-table td:nth-child(6)::before {
+    content: var(--col-6);
+    font-weight: 700;
+    color: var(--pwa-text-secondary);
+  }
+}
